@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>Super Quiz Olimpico</title>
+    <style>
+        /* CSS: Stile Esplosivo e Colorato */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            text-align: center;
+            max-width: 800px;
+            width: 95%;
+            border: 10px solid #0081C8; /* Blu Olimpico */
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            color: #EE334E; /* Rosso */
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .emoji-header {
+            font-size: 5rem;
+            margin-bottom: 20px;
+        }
+
+        .elenco-iniziale {
+            text-align: left;
+            background: #FCB131; /* Giallo */
+            padding: 30px;
+            border-radius: 20px;
+            margin: 20px 0;
+            font-size: 1.8rem;
+            color: #000;
+            font-weight: bold;
+            line-height: 1.4;
+        }
+
+        .indizio-box {
+            background: #00A651; /* Verde */
+            color: white;
+            padding: 30px;
+            border-radius: 20px;
+            margin: 30px 0;
+            font-size: 2.2rem;
+            font-weight: bold;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        input {
+            width: 85%;
+            padding: 25px;
+            font-size: 2rem;
+            border: 5px solid #000;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        button {
+            padding: 25px 60px;
+            font-size: 2.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 50px;
+            border: none;
+            background-color: #0081C8;
+            color: white;
+            transition: 0.3s;
+            box-shadow: 0 8px 15px rgba(0,129,200,0.3);
+        }
+
+        button:hover {
+            transform: scale(1.1);
+            background-color: #EE334E;
+        }
+
+        #messaggio {
+            margin-top: 30px;
+            font-size: 2.5rem;
+            font-weight: bold;
+            min-height: 50px;
+        }
+
+        .nascosto { display: none; }
+        
+        .image-placeholder {
+            width: 100%;
+            height: 200px;
+            background: #eee;
+            margin-bottom: 20px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        
+        img { max-width: 100%; height: auto; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="schermata-inizio">
+        <div class="emoji-header">🥇🥈🥉</div>
+        <h1>SFIDA OLIMPICA</h1>
+        <div class="image-placeholder">
+            <img src="https://img.icons8.com/color/480/olympic-rings.png" alt="Cerchi Olimpici">
+        </div>
+        <div class="elenco-iniziale">
+            🔹 VALORI: Eccellenza, Rispetto, Amicizia<br>
+            🔸 TEMI: Gioia dello sforzo, Fair Play, Praticare il rispetto, Perseguire l'eccellenza, Equilibrio tra corpo volontà e mente
+        </div>
+        <button onclick="iniziaGioco()">GIOCA ORA!</button>
+    </div>
+
+    <div id="schermata-quiz" class="nascosto">
+        <div id="contatore" style="font-size: 1.5rem; color: #666;">Indizio 1 di 3</div>
+        <div id="indizio-testo" class="indizio-box"></div>
+        
+        <input type="text" id="rispostaUtente" placeholder="SCRIVI QUI...">
+        <br>
+        <button onclick="controllaRisposta()">VERIFICA!</button>
+        <div id="messaggio"></div>
+    </div>
+</div>
+
+<script>
+    const database = {
+        "ECCELLENZA": [
+            "Si concentra sul dare il meglio di sé.",
+            "Non significa solo vincere, ma fare progressi personali.",
+            "È un pilastro fondamentale insieme a Rispetto e Amicizia."
+        ],
+        "RISPETTO": [
+            "Include il rispetto per se stessi e per il proprio corpo.",
+            "Riguarda il seguire le regole e rispettare gli avversari.",
+            "Promuove la pace e la comprensione tra i popoli."
+        ],
+        "AMICIZIA": [
+            "È il cuore del movimento olimpico.",
+            "Unisce le persone nonostante le differenze.",
+            "Crea legami che durano oltre la competizione."
+        ],
+        "GIOIA DELLO SFORZO": [
+            "I giovani sfidano se stessi in attività fisiche.",
+            "Si basa sull'entusiasmo di muoversi e giocare.",
+            "È il piacere di mettere alla prova le proprie capacità."
+        ],
+        "FAIR PLAY": [
+            "Un concetto di lealtà nato nello sport.",
+            "Oggi si applica in tutto il mondo nella vita quotidiana.",
+            "Favorisce il comportamento corretto nella comunità."
+        ],
+        "PRATICARE IL RISPETTO": [
+            "Accettare la diversità in un mondo multiculturale.",
+            "Promuovere un comportamento personale pacifico.",
+            "Aiuta i giovani a promuovere la pace internazionale."
+        ],
+        "PERSEGUIRE L'ECCELLENZA": [
+            "Aiuta i giovani a fare scelte sane e positive.",
+            "Impegnarsi al massimo in tutto ciò che si fa.",
+            "Trarre il meglio dalle proprie potenzialità ogni giorno."
+        ],
+        "EQUILIBRIO TRA CORPO VOLONTÀ E MENTE": [
+            "L'apprendimento coinvolge tutto il corpo, non solo la mente.",
+            "Concetto base di Pierre de Coubertin.",
+            "Sviluppo sia morale che intellettuale attraverso il movimento."
+        ]
+    };
+
+    let chiaveCorrente = "";
+    let indiceIndizio = 0;
+
+    function iniziaGioco() {
+        document.getElementById('schermata-inizio').classList.add('nascosto');
+        document.getElementById('schermata-quiz').classList.remove('nascosto');
+        nuovaDomanda();
+    }
+
+    function nuovaDomanda() {
+        const chiavi = Object.keys(database);
+        chiaveCorrente = chiavi[Math.floor(Math.random() * chiavi.length)];
+        indiceIndizio = 0;
+        aggiornaInterfaccia();
+    }
+
+    function aggiornaInterfaccia() {
+        document.getElementById('indizio-testo').innerText = database[chiaveCorrente][indiceIndizio];
+        document.getElementById('contatore').innerText = `AIUTO ${indiceIndizio + 1} di 3`;
+        document.getElementById('rispostaUtente').value = "";
+        document.getElementById('messaggio').innerHTML = "";
+    }
+
+    function controllaRisposta() {
+        const input = document.getElementById('rispostaUtente').value.trim().toUpperCase();
+        const msg = document.getElementById('messaggio');
+
+        if (input === chiaveCorrente) {
+            msg.innerHTML = "<span style='color: #00A651;'>🌟 BRAVO! ESATTO! 🌟</span>";
+            setTimeout(nuovaDomanda, 2000);
+        } else {
+            indiceIndizio++;
+            if (indiceIndizio < 3) {
+                msg.innerHTML = "<span style='color: #FCB131;'>SBAGLIATO! ECCO UN ALTRO AIUTO...</span>";
+                document.getElementById('indizio-testo').innerText = database[chiaveCorrente][indiceIndizio];
+                document.getElementById('contatore').innerText = `AIUTO ${indiceIndizio + 1} di 3`;
+            } else {
+                msg.innerHTML = `<span style='color: #EE334E;'>FINITO! ERA: ${chiaveCorrente}</span>`;
+                setTimeout(nuovaDomanda, 3000);
+            }
+        }
+    }
+</script>
+
+</body>
+</html>
